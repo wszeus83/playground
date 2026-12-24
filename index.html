@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>주말 놀이터</title>
-<meta name="claude:search" content="6~9살 아이들이 폰 하나로 돌아가며 하는 미니 게임 모음입니다. 두더지 잡기, 같은 그림 찾기, 풍선 숫자 터뜨리기와 덧셈, 탑 쌓기, 둘이서 하는 반응 대결, 순서 정하기 룰렛이 들어 있고 별을 모읍니다. 밝은 하늘색과 노랑의 큼직한 버튼으로 된 어린이 게임 놀이터 화면입니다.">
+<meta name="claude:search" content="6~9살 아이들이 폰 하나로 돌아가며 하는 미니 게임 모음입니다. 두더지 잡기, 같은 그림 찾기, 풍선 숫자 터뜨리기와 덧셈, 탑 쌓기, 둘이서 하는 반응 대결, 순서 정하기 룰렛, 마을 사람을 돕고 보물을 찾는 숲속 모험 롤플레잉이 들어 있고 별을 모읍니다. 밝은 하늘색과 노랑의 큼직한 버튼으로 된 어린이 게임 놀이터 화면입니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{color-scheme:light;--sky:#5cc8ff;--sun:#ffd23f;--ink:#1f2a44;--pink:#ff6fa8;--grass:#4cc26a;--orange:#ff8a3d;--purple:#9a6bff;--paper:#fffaf0}
@@ -53,6 +53,7 @@ h1,h2{margin:0;font-weight:400}
     <button class="gm" style="background:var(--purple)" data-go="tower"><span class="ic">🧱</span>탑 쌓기<small>높이높이</small></button>
     <button class="gm" style="background:var(--grass)" data-go="duel"><span class="ic">⚡</span>둘이서 대결<small>먼저 누르기</small></button>
     <button class="gm" style="background:#ff5e5e" data-go="spin"><span class="ic">🎡</span>순서 룰렛<small>누가 먼저?</small></button>
+    <button class="gm" style="background:#2d8a4e;grid-column:1/-1;min-height:110px" data-go="rpg"><span class="ic">🗺️</span>숲속 모험<small>마을 사람을 돕고 보물을 찾아요</small></button>
   </div>
 </section>
 
@@ -152,6 +153,53 @@ h1,h2{margin:0;font-weight:400}
   <canvas id="wheel"></canvas>
   <div class="res" id="spinRes"></div>
   <div style="display:flex;gap:10px;justify-content:center"><button class="big" id="spinGo">돌려요!</button><button class="big" style="background:#fff;box-shadow:0 6px 0 #ccc" id="order">순서 정하기</button></div>
+</section>
+
+<!-- 숲속 모험 (롤플레잉) -->
+<style>
+#rpg{padding:0;background:#2d6a3a}
+#rpgCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.rhud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:max(10px,env(safe-area-inset-top)) 10px 0;z-index:3;pointer-events:none}
+.rhud>*{pointer-events:auto}
+.rhud .pill{font-size:17px;padding:6px 12px}
+.rbtn{background:#fff;border-radius:99px;min-height:44px;padding:6px 12px;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.dlg{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));background:var(--paper);border-radius:22px;padding:14px;z-index:4;display:none;box-shadow:0 6px 0 rgba(0,0,0,.2);animation:pop .25s}
+.dlg.on{display:block}
+.dlg .who{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:6px}
+.dlg .who span{font-size:40px;line-height:1}
+.dlg .tx{font-size:21px;line-height:1.45;min-height:58px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.dlg .acts button{background:var(--sun);border-radius:14px;padding:10px 16px;min-height:48px;font-size:19px;box-shadow:0 4px 0 #d9a800}
+.dlg .acts .say{background:#fff;box-shadow:0 4px 0 #ccc}
+.bat{position:absolute;inset:0;background:linear-gradient(#3a2a6b,#7b5bd6);z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;padding:20px;text-align:center}
+.bat.on{display:flex}
+.bat .mon{font-size:96px;line-height:1;animation:bob 1.2s ease-in-out infinite}
+.bat .mon.hit{animation:shake .3s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.bat .hp{font-size:26px;letter-spacing:2px}
+.bat .msg{font-size:21px;min-height:56px;background:rgba(0,0,0,.25);border-radius:14px;padding:8px 14px;max-width:420px}
+.bat .me{font-size:22px}
+.bat .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+.bat .acts button{background:#fff;border-radius:16px;min-height:64px;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.25);padding:6px}
+.bat .acts button b{display:block;font-size:26px;font-weight:400}
+.pick{position:absolute;inset:0;z-index:6;background:linear-gradient(#5cc8ff,#bff0ff);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+.pick.on{display:flex}
+.pick .heroes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:440px}
+.pick .heroes button{background:#fff;border-radius:20px;padding:12px 6px;box-shadow:0 5px 0 rgba(0,0,0,.15);font-size:18px}
+.pick .heroes button span{display:block;font-size:52px;line-height:1.1}
+.pick .heroes button small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.qlist{list-style:none;margin:0;padding:0;font-size:19px;line-height:1.7}
+</style>
+<section class="scr" id="rpg">
+  <canvas id="rpgCv"></canvas>
+  <div class="rhud"><button class="back" data-home style="min-height:44px;padding:6px 12px;font-size:16px">← 놀이터</button><span class="pill" id="rHearts">❤️❤️❤️❤️❤️</span><span class="pill">🪙<b id="rCoin">0</b></span><button class="rbtn" id="rQuest">📜</button></div>
+  <div class="dlg" id="dlg"><div class="who"><span id="dFace">👴</span><b id="dName">촌장님</b></div><div class="tx" id="dText"></div><div class="acts" id="dActs"></div></div>
+  <div class="bat" id="bat"><div class="hp" id="bHp"></div><div class="mon" id="bMon">👾</div><div class="msg" id="bMsg"></div><div class="me" id="bMe"></div><div class="acts" id="bActs"></div></div>
+  <div class="pick" id="pick"><h2 style="font-size:34px">숲속 모험</h2><p style="font-size:20px;margin:0">함께 모험할 친구를 골라요</p>
+    <div class="heroes"><button data-hero="knight"><span>🤴</span>기사<small>강타: 큰 한 방</small></button><button data-hero="mage"><span>🧙</span>마법사<small>불꽃: 가끔 빗나가요</small></button><button data-hero="fairy"><span>🧚</span>요정<small>반짝: 하트 회복</small></button></div>
+    <p style="font-size:16px;margin:0;opacity:.8">화면을 누르면 그곳으로 걸어가요. 사람을 만나면 이야기를 들어 봐요!</p>
+    <button class="big" id="rNew" style="display:none">처음부터 다시</button>
+  </div>
 </section>
 
 <!-- 결과 -->
@@ -361,6 +409,270 @@ $('spinGo').onclick=()=>{
 };
 $('order').onclick=()=>{if(names.length<2){$('spinRes').textContent='이름을 2개 이상 넣어 주세요';return}$('spinRes').textContent=shuffle(names.slice()).map((n,i)=>`${i+1}.${n}`).join('  ');yay()};
 window.addEventListener('resize',()=>{if($('spin').classList.contains('on'))drawWheel()});
+// ================= 숲속 모험 (롤플레잉)
+{
+const $=id=>document.getElementById(id);
+const COLS=26,ROWS=22;
+// 지도 만들기: . 풀  T 나무  W 물  b 부서진 다리  = 다리  # 길  H 집  R 바위  G 잠긴 문  f 꽃
+function buildMap(){
+  const m=[...Array(ROWS)].map(()=>Array(COLS).fill('.'));
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(x===0||y===0||x===COLS-1||y===ROWS-1)m[y][x]='T';
+  for(let y=1;y<ROWS-1;y++){m[y][16]='W';m[y][17]='W'}
+  m[10][16]='b';m[10][17]='b';
+  for(let x=1;x<16;x++)m[5][x]='#';for(let y=5;y<=10;y++)m[y][13]='#';for(let x=13;x<16;x++)m[10][x]='#';
+  for(let x=18;x<25;x++)m[10][x]='#';for(let y=3;y<=10;y++)m[y][21]='#';
+  [[3,2],[7,2],[10,3]].forEach(([x,y])=>m[y][x]='H');
+  for(let y=13;y<=15;y++)for(let x=4;x<=8;x++)if(!((y===13||y===15)&&(x===4||x===8)))m[y][x]='W';
+  const trees=[[2,8],[3,9],[1,11],[2,14],[10,8],[11,12],[3,18],[6,19],[9,17],[12,15],[14,18],[13,3],[14,1],[1,4],[9,10],[7,11],[12,19],[5,8],[15,13],
+    [19,2],[23,2],[24,6],[19,7],[23,13],[19,15],[22,18],[24,16],[18,19],[20,12]];
+  trees.forEach(([x,y])=>{if(m[y][x]==='.')m[y][x]='T'});
+  [[22,4],[20,5],[23,8],[19,13],[24,11],[21,16]].forEach(([x,y])=>{if(m[y][x]==='.')m[y][x]='R'});
+  for(let x=19;x<=23;x++)m[2][x]=x===21?'G':'R';m[1][18]='R';m[2][18]='R';m[1][24]='R';m[2][24]='R';
+  [[5,4],[8,6],[2,6],[10,14],[6,17],[15,7],[20,17],[23,9]].forEach(([x,y])=>{if(m[y][x]==='.')m[y][x]='f'});
+  return m;
+}
+const MAP=buildMap();
+const ENT0=()=>[
+  {t:'npc',id:'chief',x:5,y:3,e:'👴',n:'촌장님'},
+  {t:'npc',id:'grandma',x:9,y:4,e:'👵',n:'사과 할머니'},
+  {t:'npc',id:'girl',x:2,y:6,e:'👧',n:'하늘이'},
+  {t:'npc',id:'carpenter',x:14,y:9,e:'👷',n:'목수 아저씨'},
+  {t:'npc',id:'shop',x:11,y:6,e:'🧔',n:'상인'},
+  ...[[2,9],[4,9],[1,12],[11,13],[8,10]].map(([x,y],i)=>({t:'item',k:'apple',x,y,e:'🍎',id:'ap'+i})),
+  ...[[4,18],[13,16],[15,2]].map(([x,y],i)=>({t:'item',k:'wood',x,y,e:'🪵',id:'wd'+i})),
+  ...[[7,6],[12,11],[3,16],[18,4],[24,9],[20,18]].map(([x,y],i)=>({t:'item',k:'coin',x,y,e:'🪙',id:'cn'+i})),
+  {t:'item',k:'dog',x:10,y:19,e:'🐶',id:'dog'},
+  {t:'mon',id:'m1',x:6,y:11,e:'🐛',n:'장난꾸러기 애벌레',hp:3},
+  {t:'mon',id:'m2',x:14,y:15,e:'🦇',n:'꾀돌이 박쥐',hp:3},
+  {t:'mon',id:'m3',x:20,y:8,e:'👾',n:'말썽 외계인',hp:4},
+  {t:'mon',id:'m4',x:22,y:14,e:'👻',n:'놀래키는 유령',hp:4},
+  {t:'mon',id:'m5',x:23,y:4,e:'🐲',n:'잠꾸러기 아기용',hp:6,boss:1},
+  {t:'chest',id:'chest',x:21,y:1,e:'🎁'}
+];
+const HEROES={knight:{e:'🤴',sp:'강타',spi:'💥'},mage:{e:'🧙',sp:'불꽃',spi:'🔥'},fairy:{e:'🧚',sp:'반짝',spi:'✨'}};
+
+let G=null;
+const fresh=hero=>({hero,x:4,y:6,hp:5,max:5,coin:0,lv:1,potion:1,hat:false,apples:0,wood:0,dog:false,dogGiven:false,beaten:0,key:false,bridge:false,done:{},gone:{},quests:{},won:false});
+function load(){try{const s=JSON.parse(localStorage.getItem('kidrpg')||'null');if(s&&s.hero)return s}catch(e){}return null}
+const save=()=>{try{localStorage.setItem('kidrpg',JSON.stringify(G))}catch(e){}};
+
+// ---------- 화면
+const cv=$('rpgCv'),ctx=cv.getContext('2d');let W=0,H=0,T=48,dpr=1,raf=0,running=false;
+function fit(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);T=Math.max(40,Math.min(64,Math.floor(Math.min(W,H)/8.5)))}
+let ents=[],path=[],pos={x:4,y:6},camX=0,camY=0,dogPos=null,trail=[],busy=false;
+
+function walkable(x,y){
+  if(x<0||y<0||x>=COLS||y>=ROWS)return false;
+  const c=MAP[y][x];
+  if(c==='b')return G.bridge;
+  if(c==='G')return G.key;
+  return !'TWHR'.includes(c);
+}
+function entAt(x,y){return ents.find(e=>e.x===x&&e.y===y&&!G.gone[e.id])}
+function bfs(sx,sy,tx,ty){
+  const goalEnt=entAt(tx,ty);const solid=e=>e&&(e.t==='npc'||e.t==='mon'||e.t==='chest');
+  const prev=new Map(),key=(x,y)=>x+','+y,q=[[sx,sy]];prev.set(key(sx,sy),null);
+  while(q.length){const [x,y]=q.shift();if(x===tx&&y===ty)break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(prev.has(k))continue;
+      const isGoal=nx===tx&&ny===ty;const blocked=!walkable(nx,ny)&&!(isGoal&&solid(goalEnt));const e=entAt(nx,ny);
+      if(blocked||(solid(e)&&!isGoal))continue;prev.set(k,[x,y]);q.push([nx,ny])}}
+  if(!prev.has(key(tx,ty)))return null;
+  const out=[];let c=[tx,ty];while(c&&!(c[0]===sx&&c[1]===sy)){out.unshift(c);c=prev.get(key(c[0],c[1]))}return out;
+}
+cv.addEventListener('pointerdown',e=>{
+  if(busy||!running)return;const r=cv.getBoundingClientRect();
+  const tx=Math.floor((e.clientX-r.left+camX)/T),ty=Math.floor((e.clientY-r.top+camY)/T);
+  if(tx===G.x&&ty===G.y)return;
+  const tc=MAP[ty]?.[tx];
+  if(tc==='b'&&!G.bridge){say('👷','목수 아저씨','다리가 부서졌어요. 목수 아저씨에게 가 봐요!');return}
+  if(tc==='G'&&!G.key){say('🔒','잠긴 문','열쇠가 있어야 열려요. 촌장님이 갖고 계신대요.');return}
+  let p=bfs(G.x,G.y,tx,ty);
+  if(!p){ // 못 가는 곳이면 가장 가까운 갈 수 있는 칸으로
+    let best=null,bd=1e9;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=tx+dx,ny=ty+dy;if(!walkable(nx,ny))continue;const q=bfs(G.x,G.y,nx,ny);if(q&&Math.abs(dx)+Math.abs(dy)<bd){bd=Math.abs(dx)+Math.abs(dy);best=q}}p=best;
+    if(!p){const c=MAP[ty]?.[tx];if(c==='b')say('👷','목수 아저씨','다리가 부서졌어요. 목수 아저씨에게 가 봐요!');else if(c==='G')say('🔒','잠긴 문','열쇠가 있어야 열려요. 촌장님이 갖고 계신대요.');return}
+  }
+  path=p;
+});
+
+let stepT=0;
+function update(dt){
+  if(busy||!path.length)return;
+  stepT+=dt*6.5;
+  while(stepT>=1&&path.length){
+    stepT-=1;const [nx,ny]=path[0];const e=entAt(nx,ny);
+    if(e&&(e.t==='npc'||e.t==='mon'||e.t==='chest')){path=[];stepT=0;meet(e);return}
+    trail.unshift({x:G.x,y:G.y});trail.length=3;
+    path.shift();G.x=nx;G.y=ny;
+    if(e&&e.t==='item')grab(e);
+  }
+  if(!path.length){stepT=0;save()}
+}
+function grab(e){
+  G.gone[e.id]=1;
+  if(e.k==='apple'){G.apples++;beep(700,.08);toast(`🍎 사과 ${G.apples}개`)}
+  if(e.k==='wood'){G.wood++;beep(500,.08,'triangle');toast(`🪵 나무 ${G.wood}개`)}
+  if(e.k==='coin'){G.coin+=5;beep(900,.06,'square',.08);toast('🪙 +5')}
+  if(e.k==='dog'){G.dog=true;yay();say('🐶','강아지','멍멍! 길을 잃었어요… 하늘이에게 데려다줄래요? (이제 강아지가 따라와요)')}
+  hud();save();
+}
+let toastT=null,toastTx='';function toast(s){toastTx=s;toastT=performance.now()}
+
+// ---------- 대화
+function say(face,name,text,acts){
+  busy=true;$('dFace').textContent=face;$('dName').textContent=name;$('dText').textContent=text;
+  const A=acts||[{l:'알았어요',f:()=>{}}];
+  $('dActs').innerHTML=`<button class="say" id="dSay">🔊 읽어 줘</button>`+A.map((a,i)=>`<button data-a="${i}">${a.l}</button>`).join('');
+  $('dSay').onclick=()=>speak(text);
+  $('dActs').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{$('dlg').classList.remove('on');busy=false;A[+b.dataset.a].f()});
+  $('dlg').classList.add('on');
+}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?~()]/gu,''));u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+const Q=(k,v)=>{G.quests[k]=v;save()};
+function meet(e){
+  const H=HEROES[G.hero].e;
+  if(e.t==='mon')return fight(e);
+  if(e.t==='chest'){
+    say('🎁','보물 상자','상자를 열었어요! 반짝반짝 👑 황금 왕관이 들어 있어요! 숲속 마을의 영웅이 되었어요!',[{l:'만세!',f:()=>{G.gone.chest=1;G.won=true;save();fanfare();finish(3,'숲속 모험 완료! 왕관을 찾았어요',()=>go('rpg'))}}]);return}
+  if(e.id==='chief'){
+    if(!G.quests.mon)return say(e.e,e.n,'어서 오너라, 꼬마 영웅! 장난꾸러기 몬스터들이 숲을 어지럽히고 있단다. 3마리만 혼내 주면 보물 문 열쇠를 주마.',[{l:'제가 할게요!',f:()=>Q('mon',1)}]);
+    if(G.beaten<3)return say(e.e,e.n,`몬스터를 ${G.beaten}마리 혼내 줬구나! ${3-G.beaten}마리만 더! 강 건너편에도 있단다.`);
+    if(!G.key){G.key=true;Q('mon',2);yay();hud();return say(e.e,e.n,'정말 대단하구나! 여기 🗝️ 열쇠를 받으렴. 강 건너 북쪽 끝의 잠긴 문을 열 수 있단다.')}
+    return say(e.e,e.n,G.won?'우리 마을의 영웅이로구나! 고맙다.':'보물 문은 강 건너 북쪽 끝에 있단다. 잠꾸러기 아기용을 조심하렴!');
+  }
+  if(e.id==='grandma'){
+    if(!G.quests.apple)return say(e.e,e.n,'아이고, 사과 파이를 만들고 싶은데 사과가 없네. 나무 밑에 떨어진 🍎 사과 5개만 주워다 줄래?',[{l:'네, 할머니!',f:()=>Q('apple',1)}]);
+    if(G.quests.apple===1&&G.apples>=5){G.apples-=5;G.potion+=2;G.coin+=20;Q('apple',2);yay();hud();return say(e.e,e.n,'고마워라! 상으로 🧪 물약 2개랑 🪙 20코인을 주마. 다치면 물약을 마시렴.')}
+    if(G.quests.apple===1)return say(e.e,e.n,`사과가 ${G.apples}개구나. ${5-G.apples}개만 더 부탁해! 마을 서쪽 나무 밑을 찾아보렴.`);
+    return say(e.e,e.n,'사과 파이가 맛있게 구워지고 있단다. 냠냠!');
+  }
+  if(e.id==='girl'){
+    if(G.dog&&!G.dogGiven){G.dogGiven=true;G.dog=false;G.lv++;Q('dog',2);yay();hud();return say(e.e,e.n,'뭉치야! 찾아 줘서 정말 고마워! 내 행운의 별을 줄게. ⭐ (힘이 세졌어요! 레벨 '+G.lv+')')}
+    if(!G.quests.dog)return say(e.e,e.n,'흑흑… 우리 강아지 뭉치가 숲 남쪽으로 뛰어가서 안 돌아와요. 찾아 줄래요?',[{l:'걱정 마!',f:()=>Q('dog',1)}]);
+    return say(e.e,e.n,G.dogGiven?'뭉치랑 산책 가요! 또 놀러 와요!':'뭉치는 하얀 강아지예요. 숲 남쪽 아래쪽에 있을 거예요!');
+  }
+  if(e.id==='carpenter'){
+    if(G.bridge)return say(e.e,e.n,'튼튼한 다리 덕분에 강 건너로 갈 수 있지! 조심해서 다녀오렴.');
+    if(!G.quests.wood)return say(e.e,e.n,'강을 건너는 다리가 부서졌어. 🪵 나무 3개를 구해 오면 고쳐 주마! 여기저기 떨어져 있을 거야.',[{l:'구해 올게요!',f:()=>Q('wood',1)}]);
+    if(G.wood>=3){G.wood-=3;G.bridge=true;Q('wood',2);MAP[10][16]='=';MAP[10][17]='=';yay();hud();return say(e.e,e.n,'뚝딱뚝딱! 다리를 다 고쳤어. 이제 강 건너편으로 갈 수 있단다!')}
+    return say(e.e,e.n,`나무가 ${G.wood}개구나. ${3-G.wood}개 더 있어야 해.`);
+  }
+  if(e.id==='shop'){
+    return say(e.e,e.n,`어서 와요! 🪙 ${G.coin}코인이 있네요. 무엇을 살래요?`,[
+      {l:'🧪 물약 10코인',f:()=>{if(G.coin>=10){G.coin-=10;G.potion++;beep(800,.08);hud();save();say(e.e,e.n,`물약을 샀어요! 물약 ${G.potion}개`)}else say(e.e,e.n,'코인이 모자라요. 숲에서 🪙 코인을 모아 와요!')}},
+      {l:'🎩 모자 30코인',f:()=>{if(G.hat)return say(e.e,e.n,'벌써 멋진 모자를 쓰고 있어요!');if(G.coin>=30){G.coin-=30;G.hat=true;yay();hud();save();say(e.e,e.n,'와, 정말 잘 어울려요!')}else say(e.e,e.n,'코인이 모자라요. 몬스터를 혼내 주면 코인을 받을 수 있어요!')}},
+      {l:'안 살래요',f:()=>{}}]);
+  }
+}
+
+// ---------- 싸움 (아프지 않게, 혼내 주면 도망가요)
+function fight(m){
+  busy=true;path=[];let mhp=m.hp,shield=false;const hero=HEROES[G.hero];
+  const atk=()=>1+Math.floor((G.lv-1)/2)+(G.dog||G.dogGiven?1:0);
+  $('bMon').textContent=m.e;
+  $('bActs').innerHTML=`<button data-b="hit"><b>⚔️</b>공격</button><button data-b="sp"><b>${hero.spi}</b>${hero.sp}</button><button data-b="pot"><b>🧪</b>물약 <span id="bPot"></span></button>`;
+  const draw=(msg)=>{$('bHp').textContent=m.n+'  '+'💜'.repeat(Math.max(mhp,0));$('bMsg').textContent=msg;$('bMe').textContent=`${hero.e} ${'❤️'.repeat(G.hp)}${'🤍'.repeat(G.max-G.hp)}`;$('bPot').textContent=G.potion};
+  draw(`${m.n}이(가) 나타났어요! 장난을 멈추게 혼내 줘요!`);$('bat').classList.add('on');
+  let lock=false;
+  $('bActs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(lock)return;let msg='';const a=b.dataset.b;
+    if(a==='hit'){const d=atk();mhp-=d;msg=`⚔️ 콩! ${d}만큼 혼내 줬어요!`;beep(500,.08,'square',.1)}
+    if(a==='sp'){
+      if(G.hero==='knight'){const d=atk()+1;mhp-=d;msg=`💥 강타! ${d}만큼 혼내 줬어요!`}
+      if(G.hero==='mage'){if(Math.random()<.7){const d=atk()+2;mhp-=d;msg=`🔥 불꽃! ${d}만큼 혼내 줬어요!`}else msg='🔥 앗, 불꽃이 빗나갔어요!'}
+      if(G.hero==='fairy'){G.hp=Math.min(G.max,G.hp+2);shield=true;msg='✨ 반짝! 하트가 2개 차고, 다음 공격을 막아요!'}
+      beep(800,.12,'triangle',.12)}
+    if(a==='pot'){if(G.potion<=0){draw('물약이 없어요! 상인에게 살 수 있어요.');return}G.potion--;G.hp=G.max;msg='🧪 꿀꺽! 하트가 가득 찼어요!';beep(700,.1)}
+    $('bMon').classList.remove('hit');void $('bMon').offsetWidth;if(a!=='pot')$('bMon').classList.add('hit');
+    draw(msg);lock=true;
+    if(mhp<=0){setTimeout(()=>{const c=m.boss?30:10;G.coin+=c;G.gone[m.id]=1;G.beaten++;if(G.beaten%2===0)G.lv++;yay();save();hud();
+      draw(`${m.n}이(가) "미안해요~" 하고 도망갔어요! 🪙 +${c}`);
+      setTimeout(()=>{$('bat').classList.remove('on');busy=false;if(G.quests.mon===1&&G.beaten===3)say('👴','촌장님 생각','몬스터 3마리를 혼내 줬어요! 촌장님께 가 봐요.')},1300)},500);return}
+    setTimeout(()=>{
+      if(shield){shield=false;draw(`${m.n}의 장난을 ✨ 반짝 방패가 막았어요!`)}
+      else if(Math.random()<(m.boss?.75:.55)){G.hp--;oops();draw(`${m.n}의 장난에 하트 하나가 줄었어요!`)}
+      else draw(`${m.n}의 장난을 쏙 피했어요!`);
+      if(G.hp<=0){setTimeout(()=>{$('bat').classList.remove('on');G.hp=G.max;G.x=4;G.y=6;save();hud();say('👴','촌장님','휴, 지쳐서 마을로 돌아왔구나. 푹 쉬었으니 다시 힘내렴! 물약을 챙기면 더 좋단다.')},900)}
+      else lock=false;
+      save();
+    },700);
+  });
+}
+
+// ---------- 퀘스트 목록
+$('rQuest').onclick=()=>{
+  const q=G.quests,ck=(k,txt,need)=>q[k]===2?`✅ ${txt}`:q[k]===1?`▶️ ${txt} ${need}`:`❔ ${txt}`;
+  const lines=[ck('apple','할머니께 사과 5개','('+Math.min(G.apples,5)+'/5)'),ck('dog','하늘이의 강아지 찾기',G.dog?'(데려가는 중!)':''),ck('wood','다리 고칠 나무 3개','('+Math.min(G.wood,3)+'/3)'),ck('mon','몬스터 3마리 혼내 주기','('+Math.min(G.beaten,3)+'/3)'),G.key?(G.won?'✅ 보물 상자 열기':'▶️ 보물 상자 열기 (북쪽 끝)'):'❔ 보물 상자'];
+  busy=true;$('dFace').textContent='📜';$('dName').textContent=`할 일 · 레벨 ${G.lv} · 물약 ${G.potion}${G.key?' · 🗝️':''}`;
+  $('dText').innerHTML=`<ul class="qlist">${lines.map(l=>`<li>${l}</li>`).join('')}</ul><div style="font-size:15px;opacity:.7">❔는 아직 모르는 일이에요. 마을 사람들과 이야기해 봐요!</div>`;
+  $('dActs').innerHTML='<button data-a="0">닫기</button>';$('dActs').querySelector('button').onclick=()=>{$('dlg').classList.remove('on');busy=false};
+  $('dlg').classList.add('on');
+};
+function hud(){if(!G)return;$('rHearts').textContent='❤️'.repeat(G.hp)+'🤍'.repeat(G.max-G.hp);$('rCoin').textContent=G.coin}
+
+// ---------- 그리기
+const TILE={'.':'#6cc45a','f':'#6cc45a','#':'#d9b77a','T':'#4fa645','W':'#3aa8f0','b':'#3aa8f0','=':'#a0703c','H':'#6cc45a','R':'#8fbf6a','G':'#8fbf6a'};
+function emoji(e,x,y,s){ctx.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y)}
+function draw(t){
+  const px=G.x*T,py=G.y*T;
+  const tx=Math.max(0,Math.min(COLS*T-W,px+T/2-W/2)),ty=Math.max(0,Math.min(ROWS*T-H,py+T/2-H/2));
+  camX+=(tx-camX)*.18;camY+=(ty-camY)*.18;
+  ctx.fillStyle='#2d6a3a';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(-Math.round(camX),-Math.round(camY));
+  const x0=Math.max(0,Math.floor(camX/T)),y0=Math.max(0,Math.floor(camY/T)),x1=Math.min(COLS,x0+Math.ceil(W/T)+2),y1=Math.min(ROWS,y0+Math.ceil(H/T)+2);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+    const c=MAP[y][x],X=x*T,Y=y*T;ctx.fillStyle=TILE[c]||'#6cc45a';ctx.fillRect(X,Y,T+1,T+1);
+    if(c==='.'&&(x*7+y*3)%5===0){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(X+T*.3,Y+T*.6,3,6)}
+    if(c==='W'||c==='b'){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();const o=Math.sin(t*2+x+y)*3;ctx.moveTo(X+T*.2,Y+T*.5+o);ctx.quadraticCurveTo(X+T*.5,Y+T*.35+o,X+T*.8,Y+T*.5+o);ctx.stroke()}
+    if(c==='b'){ctx.fillStyle='#7a5530';ctx.fillRect(X+T*.1,Y+T*.15,T*.3,T*.7);ctx.fillRect(X+T*.65,Y+T*.4,T*.25,T*.4)}
+    if(c==='='){ctx.fillStyle='rgba(0,0,0,.2)';for(let k=1;k<4;k++)ctx.fillRect(X+k*T/4,Y,2,T)}
+    if(c==='T')emoji(x===0||y===0||x===COLS-1||y===ROWS-1?'🌲':'🌳',X+T/2,Y+T/2,T*.9);
+    if(c==='H')emoji('🏠',X+T/2,Y+T/2,T*.95);
+    if(c==='R')emoji('🪨',X+T/2,Y+T/2,T*.8);
+    if(c==='G')emoji(G.key?'🚪':'🔒',X+T/2,Y+T/2,T*.8);
+    if(c==='f')emoji('🌼',X+T/2,Y+T/2,T*.45);
+  }
+  // 목적지 표시
+  if(path.length){const [dx,dy]=path[path.length-1];ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(dx*T+T/2,dy*T+T/2,T*.3+Math.sin(t*6)*3,0,7);ctx.stroke()}
+  ents.forEach(e=>{if(G.gone[e.id])return;if(e.x<x0-1||e.x>x1||e.y<y0-1||e.y>y1)return;
+    const bob=e.t==='mon'?Math.sin(t*3+e.x)*3:e.t==='item'?Math.sin(t*2+e.y)*2:0;
+    if(e.t==='npc'){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(e.x*T+T/2,e.y*T+T*.85,T*.3,T*.1,0,0,7);ctx.fill()}
+    emoji(e.e,e.x*T+T/2,e.y*T+T/2+bob,e.t==='item'?T*.6:T*.85);
+    if(e.t==='npc'&&needsTalk(e)){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(e.x*T+T*.8,e.y*T+T*.12,T*.17,0,7);ctx.fill();ctx.fillStyle='#1f2a44';ctx.font=`bold ${T*.24}px Jua`;ctx.fillText('!',e.x*T+T*.8,e.y*T+T*.13)}
+  });
+  // 강아지 (따라오기)
+  if(G.dog){const tr=trail[1]||trail[0]||{x:G.x,y:G.y};dogPos=dogPos||{...tr};dogPos.x+=(tr.x-dogPos.x)*.2;dogPos.y+=(tr.y-dogPos.y)*.2;emoji('🐶',dogPos.x*T+T/2,dogPos.y*T+T/2,T*.6)}
+  // 주인공 (걸음 보간)
+  const nxt=path[0],k=Math.min(stepT,1);pos.x=nxt?G.x+(nxt[0]-G.x)*k:G.x;pos.y=nxt?G.y+(nxt[1]-G.y)*k:G.y;
+  const hx=pos.x*T+T/2,hy=pos.y*T+T/2-(path.length?Math.abs(Math.sin(t*12))*4:0);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(pos.x*T+T/2,pos.y*T+T*.85,T*.3,T*.1,0,0,7);ctx.fill();
+  emoji(HEROES[G.hero].e,hx,hy,T*.9);if(G.hat)emoji('🎩',hx,hy-T*.45,T*.45);
+  ctx.restore();
+  if(toastT&&performance.now()-toastT<1200){const a=1-(performance.now()-toastT)/1200;ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.font='22px Jua';ctx.textAlign='center';const w=ctx.measureText(toastTx).width+28;ctx.fillRect(W/2-w/2,H*.18,w,40);ctx.fillStyle='#1f2a44';ctx.fillText(toastTx,W/2,H*.18+21);ctx.globalAlpha=1}
+}
+function needsTalk(e){const q=G.quests;
+  if(e.id==='chief')return !q.mon||(G.beaten>=3&&!G.key);
+  if(e.id==='grandma')return !q.apple||(q.apple===1&&G.apples>=5);
+  if(e.id==='girl')return !q.dog||(G.dog&&!G.dogGiven);
+  if(e.id==='carpenter')return !q.wood||(q.wood===1&&G.wood>=3);
+  return false}
+let last=0;
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;update(dt);draw(now/1000);raf=requestAnimationFrame(loop)}
+function startGame(){
+  $('pick').classList.remove('on');ents=ENT0();if(G.bridge){MAP[10][16]='=';MAP[10][17]='='}else{MAP[10][16]='b';MAP[10][17]='b'}
+  path=[];trail=[];dogPos=null;fit();camX=G.x*T-W/2;camY=G.y*T-H/2;hud();running=true;busy=false;
+  cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
+  if(!G.quests.mon&&!G.quests.apple&&!G.quests.dog&&!G.quests.wood)setTimeout(()=>say('👴','촌장님',`안녕, ${({knight:'기사',mage:'마법사',fairy:'요정'})[G.hero]}님! 숲속 마을에 온 걸 환영해요. 머리 위에 노란 ❗ 가 있는 사람에게 가서 이야기를 들어 봐요. 화면을 누르면 걸어가요!`),300);
+}
+document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{G=fresh(b.dataset.hero);save();startGame()});
+$('rNew').onclick=()=>{try{localStorage.removeItem('kidrpg')}catch(e){}$('rNew').style.display='none'};
+INIT.rpg=()=>{
+  stopFn=()=>{running=false;cancelAnimationFrame(raf);busy=false;$('dlg').classList.remove('on');$('bat').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}};
+  fit();G=load();
+  if(G&&!G.won){startGame()}else{$('pick').classList.add('on');$('rNew').style.display=G&&G.won?'inline-block':'none'}
+};
+window.addEventListener('resize',()=>{if($('rpg').classList.contains('on'))fit()});
+}
+
 }
 </script>
 </body>
