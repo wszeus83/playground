@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>주말 놀이터</title>
+<meta name="claude:search" content="6~9살 아이들이 폰 하나로 돌아가며 하는 미니 게임 모음입니다. 두더지 잡기, 같은 그림 찾기, 풍선 숫자 터뜨리기와 덧셈, 탑 쌓기, 둘이서 하는 반응 대결, 순서 정하기 룰렛이 들어 있고 별을 모읍니다. 밝은 하늘색과 노랑의 큼직한 버튼으로 된 어린이 게임 놀이터 화면입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--sky:#5cc8ff;--sun:#ffd23f;--ink:#1f2a44;--pink:#ff6fa8;--grass:#4cc26a;--orange:#ff8a3d;--purple:#9a6bff;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--sky);color:var(--ink);font:18px/1.4 "Jua","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;border:0;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.back{background:#fff;border-radius:99px;padding:10px 16px;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.15);min-height:48px}
+.pill{background:#fff;border-radius:99px;padding:8px 14px;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.big{background:var(--sun);border-radius:20px;padding:16px 28px;font-size:24px;box-shadow:0 6px 0 #d9a800;min-height:60px}
+.big:active,.back:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.lv{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lv button{background:#fff;border-radius:18px;padding:14px 18px;font-size:20px;min-width:96px;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.lv button small{display:block;font-size:14px;opacity:.7}
+h1,h2{margin:0;font-weight:400}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{background:linear-gradient(#5cc8ff,#8fdcff 60%,#bff0ff)}
+.title{text-align:center;margin:8px 0 4px}
+.title h1{font-size:clamp(38px,11vw,56px);color:#fff;text-shadow:0 4px 0 #2a8fc4}
+.stars{font-size:22px;color:var(--ink);background:#fff;display:inline-block;border-radius:99px;padding:4px 16px;margin-top:6px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.stars b{color:#f0a500}
+.menu{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;align-content:start;overflow:auto;padding-bottom:6px}
+.gm{border-radius:24px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:128px;box-shadow:0 6px 0 rgba(0,0,0,.18);color:#fff;font-size:21px}
+.gm:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.gm .ic{font-size:44px;line-height:1}
+.gm small{font-size:14px;opacity:.9}
+.cloud{position:absolute;background:#fff;border-radius:99px;opacity:.7;z-index:-1}
+</style>
+<section class="scr on" id="home">
+  <div class="title"><h1>주말 놀이터</h1><div class="stars">모은 별 <b id="starN">0</b>개</div></div>
+  <div class="menu">
+    <button class="gm" style="background:#a0703c" data-go="mole"><span class="ic">🐹</span>두더지 잡기<small>톡톡 눌러요</small></button>
+    <button class="gm" style="background:var(--pink)" data-go="memo"><span class="ic">🃏</span>같은 그림 찾기<small>짝을 맞춰요</small></button>
+    <button class="gm" style="background:var(--orange)" data-go="ball"><span class="ic">🎈</span>풍선 터뜨리기<small>숫자 · 덧셈</small></button>
+    <button class="gm" style="background:var(--purple)" data-go="tower"><span class="ic">🧱</span>탑 쌓기<small>높이높이</small></button>
+    <button class="gm" style="background:var(--grass)" data-go="duel"><span class="ic">⚡</span>둘이서 대결<small>먼저 누르기</small></button>
+    <button class="gm" style="background:#ff5e5e" data-go="spin"><span class="ic">🎡</span>순서 룰렛<small>누가 먼저?</small></button>
+  </div>
+</section>
+
+<!-- 두더지 -->
+<style>
+#mole{background:linear-gradient(#8fdcff,#bff0ff 30%,#7bd67a 30%,#4cc26a)}
+.holes{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center;max-width:460px;width:100%;margin:0 auto}
+.hole{aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#3b2412 55%,#6b4423 56%,#6b4423 64%,transparent 65%);position:relative;overflow:hidden}
+.hole .m{position:absolute;left:12%;right:12%;bottom:-80%;font-size:clamp(44px,16vw,74px);text-align:center;transition:bottom .12s}
+.hole.up .m{bottom:14%}
+.hole .hit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;pointer-events:none;opacity:0}
+.hole.bonk .hit{opacity:1;animation:pop .3s}
+</style>
+<section class="scr" id="mole">
+  <div class="bar"><button class="back" data-home>← 놀이터</button><span class="pill">점수 <b id="moleS">0</b></span><span class="pill">⏱ <b id="moleT">30</b></span></div>
+  <div class="center" id="moleStart"><h2 style="font-size:34px">두더지 잡기</h2><p>튀어나온 두더지를 톡! 금색 두더지는 3점!</p><div class="lv"><button data-lv="1">쉬움<small>6~7살</small></button><button data-lv="2">보통<small>8살</small></button><button data-lv="3">어려움<small>9살</small></button></div></div>
+  <div class="holes" id="holes" style="display:none"></div>
+</section>
+
+<!-- 같은 그림 -->
+<style>
+#memo{background:linear-gradient(#ffc2dc,#ffe3ef)}
+.board{flex:1;display:grid;gap:8px;align-content:center;width:100%;max-width:480px;margin:0 auto}
+.mc{aspect-ratio:3/3.6;perspective:600px}
+.mc .in{width:100%;height:100%;position:relative;transition:transform .35s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.mc .b{background:repeating-linear-gradient(45deg,#ff6fa8 0 8px,#ff86b8 8px 16px);border:3px solid #fff;font-size:26px;color:#fff}
+.mc .f{background:#fff;transform:rotateY(180deg);font-size:clamp(30px,10vw,46px);border:3px solid #ff6fa8}
+.mc.done .f{background:#fff5b8;border-color:var(--sun)}
+</style>
+<section class="scr" id="memo">
+  <div class="bar"><button class="back" data-home>← 놀이터</button><span class="pill">뒤집은 횟수 <b id="memoN">0</b></span></div>
+  <div class="center" id="memoStart"><h2 style="font-size:34px">같은 그림 찾기</h2><p>두 장씩 뒤집어서 같은 그림을 찾아요</p><div class="lv"><button data-lv="6">쉬움<small>6쌍</small></button><button data-lv="8">보통<small>8쌍</small></button><button data-lv="10">어려움<small>10쌍</small></button></div></div>
+  <div class="board" id="board" style="display:none"></div>
+</section>
+
+<!-- 풍선 -->
+<style>
+#ball{background:linear-gradient(#ffe6c9,#fff6e8)}
+.sky{flex:1;position:relative;border-radius:22px;background:linear-gradient(#bff0ff,#e9fbff);overflow:hidden}
+.bl{position:absolute;width:21%;max-width:90px;aspect-ratio:.85;border-radius:50% 50% 46% 46%;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,8vw,38px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.bl::after{content:"";position:absolute;bottom:-22%;left:50%;width:2px;height:24%;background:rgba(0,0,0,.25)}
+.bl.no{animation:shake .3s}
+.bl.boom{animation:pop .2s reverse;opacity:0;transition:opacity .2s;pointer-events:none}
+.q{font-size:clamp(34px,11vw,54px);text-align:center;margin:4px 0 10px}
+</style>
+<section class="scr" id="ball">
+  <div class="bar"><button class="back" data-home>← 놀이터</button><span class="pill" id="ballInfo">-</span></div>
+  <div class="center" id="ballStart"><h2 style="font-size:34px">풍선 터뜨리기</h2><div class="lv"><button data-mode="count">1부터 10까지<small>순서대로 톡</small></button><button data-mode="add">덧셈 풍선<small>답을 찾아요</small></button></div></div>
+  <div class="q" id="ballQ" style="display:none"></div>
+  <div class="sky" id="sky" style="display:none"></div>
+</section>
+
+<!-- 탑 쌓기 -->
+<style>
+#tower{background:linear-gradient(#c9b5ff,#efe8ff)}
+#towerCv{flex:1;width:100%;border-radius:22px;background:linear-gradient(#5cc8ff,#bff0ff);touch-action:none}
+</style>
+<section class="scr" id="tower">
+  <div class="bar"><button class="back" data-home>← 놀이터</button><span class="pill">층 <b id="towerN">0</b></span><span class="pill">최고 <b id="towerB">0</b></span></div>
+  <canvas id="towerCv"></canvas>
+  <div class="center" id="towerMsg" style="position:absolute;inset:0;pointer-events:none"></div>
+</section>
+
+<!-- 둘이서 대결 -->
+<style>
+#duel{padding:0;background:#222}
+.half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:30px;color:#fff;transition:background .1s;text-align:center;padding:10px}
+.half.top{transform:rotate(180deg)}
+.half .sc{font-size:46px}
+.mid{height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:#111}
+.mid .back{min-height:40px;padding:6px 14px;font-size:16px}
+</style>
+<section class="scr" id="duel">
+  <div class="half top" id="p2"><div class="sc" id="s2">0</div><div id="m2">손가락을 대고 기다려요</div></div>
+  <div class="mid"><button class="back" data-home>← 놀이터</button><button class="back" id="duelGo">시작</button></div>
+  <div class="half" id="p1"><div class="sc" id="s1">0</div><div id="m1">손가락을 대고 기다려요</div></div>
+</section>
+
+<!-- 룰렛 -->
+<style>
+#spin{background:linear-gradient(#ffd0d0,#fff0f0)}
+.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.chip{background:#fff;border-radius:99px;padding:8px 14px;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.chip b{color:#ff5e5e;margin-left:6px}
+.add{display:flex;gap:8px;justify-content:center}
+.add input{font:inherit;font-size:20px;border:3px solid #fff;border-radius:14px;padding:8px 12px;width:min(56vw,240px)}
+.add button{background:#fff;border-radius:14px;padding:8px 16px;min-height:48px}
+#wheel{width:min(78vw,52vh);aspect-ratio:1;display:block;margin:6px auto}
+.res{font-size:30px;min-height:44px;text-align:center}
+</style>
+<section class="scr" id="spin">
+  <div class="bar"><button class="back" data-home>← 놀이터</button><span class="pill">순서 룰렛</span></div>
+  <div class="add"><input id="nm" placeholder="이름 넣기" maxlength="8" aria-label="이름"><button id="nmAdd">추가</button></div>
+  <div class="names" id="names"></div>
+  <canvas id="wheel"></canvas>
+  <div class="res" id="spinRes"></div>
+  <div style="display:flex;gap:10px;justify-content:center"><button class="big" id="spinGo">돌려요!</button><button class="big" style="background:#fff;box-shadow:0 6px 0 #ccc" id="order">순서 정하기</button></div>
+</section>
+
+<!-- 결과 -->
+<style>
+#done{position:fixed;inset:0;background:rgba(31,42,68,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#done.on{display:flex}
+#done .card{background:var(--paper);border-radius:28px;padding:24px 22px;text-align:center;max-width:360px;width:100%;animation:pop .35s}
+#done .st{font-size:54px;letter-spacing:4px;margin:6px 0}
+#done .st .off{opacity:.2}
+#done p{margin:4px 0 14px;font-size:22px}
+</style>
+<div id="done"><div class="card"><h2 id="dT" style="font-size:32px">잘했어요!</h2><div class="st" id="dS"></div><p id="dM"></p><div style="display:flex;gap:10px;justify-content:center"><button class="big" id="dAgain">한 번 더</button><button class="big" style="background:#fff;box-shadow:0 6px 0 #ccc" id="dHome">놀이터</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- 소리
+let AC=null;
+function beep(f=600,d=.08,type='sine',v=.15){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const yay=()=>{beep(660,.1);setTimeout(()=>beep(880,.15),90)};
+const oops=()=>beep(200,.15,'triangle',.12);
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.18),i*120));
+
+// ---------- 별 저장
+let stars=0;try{stars=+localStorage.getItem('kidstars')||0}catch(e){}
+const showStars=()=>$('starN').textContent=stars;showStars();
+
+// ---------- 화면 이동
+let stopFn=null,againFn=null;
+function go(id){if(stopFn){stopFn();stopFn=null}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('done').classList.remove('on');if(INIT[id])INIT[id]()}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{beep(520);go(b.dataset.go)});
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>go('home'));
+function finish(n,msg,again){
+  stars+=n;try{localStorage.setItem('kidstars',stars)}catch(e){}showStars();
+  $('dS').innerHTML=[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">★</span>`).join('');
+  $('dT').textContent=n>=3?'최고예요!':n===2?'잘했어요!':'좋아요!';
+  $('dM').textContent=msg;againFn=again;$('done').classList.add('on');fanfare();
+}
+$('dAgain').onclick=()=>{$('done').classList.remove('on');againFn&&againFn()};
+$('dHome').onclick=()=>go('home');
+
+const INIT={};
+
+// ================= 두더지 잡기
+INIT.mole=()=>{$('moleStart').style.display='flex';$('holes').style.display='none';$('moleS').textContent=0;$('moleT').textContent=30};
+document.querySelectorAll('#moleStart [data-lv]').forEach(b=>b.onclick=()=>moleRun(+b.dataset.lv));
+function moleRun(lv){
+  $('moleStart').style.display='none';const H=$('holes');H.style.display='grid';
+  H.innerHTML=Array.from({length:9},(_,i)=>`<div class="hole" data-i="${i}"><div class="m">🐹</div><div class="hit">+1</div></div>`).join('');
+  const holes=[...H.children];let score=0,left=30,alive=true;
+  const stay=[1300,950,700][lv-1],gap=[700,520,380][lv-1];
+  holes.forEach(h=>h.addEventListener('pointerdown',()=>{
+    if(!h.classList.contains('up'))return;
+    const gold=h.dataset.gold==='1';score+=gold?3:1;$('moleS').textContent=score;
+    h.querySelector('.hit').textContent=gold?'+3':'+1';h.classList.remove('up');h.classList.add('bonk');setTimeout(()=>h.classList.remove('bonk'),300);
+    gold?yay():beep(700,.06,'square',.08);
+  }));
+  function popOne(){if(!alive)return;
+    const free=holes.filter(h=>!h.classList.contains('up'));if(free.length){const h=free[rnd(0,free.length-1)];const gold=Math.random()<.12;h.dataset.gold=gold?'1':'0';h.querySelector('.m').textContent=gold?'🌟':'🐹';h.classList.add('up');setTimeout(()=>h.classList.remove('up'),stay)}
+    tm=setTimeout(popOne,gap*(.6+Math.random()*.8))}
+  let tm=setTimeout(popOne,400);
+  const clock=setInterval(()=>{left--;$('moleT').textContent=left;if(left<=0){end()}},1000);
+  function end(){alive=false;clearTimeout(tm);clearInterval(clock);const goal=[14,18,22][lv-1];finish(score>=goal?3:score>=goal*.6?2:1,`두더지 ${score}점!`,()=>moleRun(lv))}
+  stopFn=()=>{alive=false;clearTimeout(tm);clearInterval(clock)};
+}
+
+// ================= 같은 그림 찾기
+const PICS=['🐶','🐱','🐰','🐻','🐼','🦁','🐸','🐵','🐧','🦄','🐙','🦋'];
+INIT.memo=()=>{$('memoStart').style.display='flex';$('board').style.display='none';$('memoN').textContent=0};
+document.querySelectorAll('#memoStart [data-lv]').forEach(b=>b.onclick=()=>memoRun(+b.dataset.lv));
+function memoRun(pairs){
+  $('memoStart').style.display='none';const B=$('board');B.style.display='grid';
+  const cols=pairs<=6?3:4;B.style.gridTemplateColumns=`repeat(${cols},1fr)`;B.style.maxWidth=pairs<=6?'360px':'440px';
+  const deck=shuffle(shuffle(PICS.slice()).slice(0,pairs).flatMap(p=>[p,p]));
+  B.innerHTML=deck.map((p,i)=>`<div class="mc" data-i="${i}"><div class="in"><div class="b">?</div><div class="f">${p}</div></div></div>`).join('');
+  let open=[],lock=false,flips=0,got=0;
+  [...B.children].forEach(c=>c.onclick=()=>{
+    if(lock||c.classList.contains('up'))return;c.classList.add('up');beep(500,.05);open.push(c);
+    if(open.length===2){flips++;$('memoN').textContent=flips;const [a,b]=open;
+      if(deck[a.dataset.i]===deck[b.dataset.i]){a.classList.add('done');b.classList.add('done');open=[];got++;yay();
+        if(got===pairs)setTimeout(()=>finish(flips<=pairs*1.5?3:flips<=pairs*2.2?2:1,`${flips}번 만에 다 찾았어요!`,()=>memoRun(pairs)),500)}
+      else{lock=true;setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');open=[];lock=false},800)}}
+  });
+}
+
+// ================= 풍선
+const COLORS=['#ff5e5e','#ff8a3d','#ffc400','#4cc26a','#3aa8f0','#9a6bff','#ff6fa8'];
+INIT.ball=()=>{$('ballStart').style.display='flex';$('sky').style.display='none';$('ballQ').style.display='none';$('ballInfo').textContent='풍선'};
+document.querySelectorAll('#ballStart [data-mode]').forEach(b=>b.onclick=()=>ballRun(b.dataset.mode));
+function place(n){ // 4x4 칸 중 무작위 칸에 하나씩 놓아서 겹치지 않게
+  const cells=shuffle([...Array(16)].map((_,i)=>i)).slice(0,n);
+  return cells.map(c=>({x:(c%4)*25+1+Math.random()*3,y:Math.floor(c/4)*25+1+Math.random()*5}))}
+function ballRun(mode){
+  $('ballStart').style.display='none';const S=$('sky');S.style.display='block';
+  const start=Date.now();let miss=0;
+  const mk=(txt,pos,i,on)=>{const d=document.createElement('button');d.className='bl';d.textContent=txt;d.style.left=pos.x+'%';d.style.top=pos.y+'%';d.style.background=COLORS[i%COLORS.length];d.onclick=()=>on(d);S.appendChild(d);return d};
+  if(mode==='count'){
+    $('ballQ').style.display='none';S.innerHTML='';let next=1;const pts=place(10);
+    $('ballInfo').innerHTML='다음 숫자 <b>1</b>';
+    shuffle([...Array(10)].map((_,i)=>i+1)).forEach((n,i)=>mk(n,pts[i],i,d=>{
+      if(+d.textContent===next){d.classList.add('boom');d.disabled=true;setTimeout(()=>d.remove(),250);beep(400+next*50,.08);next++;$('ballInfo').innerHTML=next<=10?`다음 숫자 <b>${next}</b>`:'다 했어요!';
+        if(next>10){const sec=Math.round((Date.now()-start)/1000);setTimeout(()=>finish(miss<=1&&sec<25?3:miss<=4?2:1,`${sec}초 걸렸어요!`,()=>ballRun(mode)),400)}}
+      else{miss++;oops();d.classList.remove('no');void d.offsetWidth;d.classList.add('no')}}));
+    stopFn=()=>{};
+  }else{
+    let qn=0,right=0;$('ballQ').style.display='block';
+    const ask=()=>{
+      S.innerHTML='';if(qn>=10){finish(right>=9?3:right>=6?2:1,`10문제 중 ${right}개 맞혔어요!`,()=>ballRun(mode));return}
+      qn++;$('ballInfo').innerHTML=`${qn} / 10`;
+      const a=rnd(1,9),b=rnd(1,Math.min(9,15-a)),ans=a+b;$('ballQ').textContent=`${a} + ${b} = ?`;
+      const opts=new Set([ans]);while(opts.size<4){const w=ans+rnd(-3,3);if(w>0&&w!==ans)opts.add(w)}
+      const pts=place(4);let first=true;
+      shuffle([...opts]).forEach((n,i)=>mk(n,pts[i],rnd(0,6),d=>{
+        if(+d.textContent===ans){if(first)right++;d.classList.add('boom');yay();setTimeout(ask,450)}
+        else{first=false;oops();d.classList.remove('no');void d.offsetWidth;d.classList.add('no');d.style.opacity=.35}}));
+    };ask();stopFn=()=>{};
+  }
+}
+
+// ================= 탑 쌓기
+let towerBest=0;try{towerBest=+localStorage.getItem('kidtower')||0}catch(e){}
+INIT.tower=()=>towerRun();
+function towerRun(){
+  const cv=$('towerCv'),ctx=cv.getContext('2d');
+  let W,H,dpr;const fit=()=>{dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};fit();
+  const bh=Math.max(26,H/16);let blocks=[{x:W*.2,w:W*.6}],cur=null,dir=1,speed=W*.45,over=false,cam=0,falling=[],raf,last=performance.now();
+  $('towerN').textContent=0;$('towerB').textContent=towerBest;$('towerMsg').innerHTML='<p style="font-size:24px;background:#fff;border-radius:16px;padding:8px 14px">화면을 눌러서 블록을 내려요!</p>';
+  const spawn=()=>{const top=blocks[blocks.length-1];cur={x:dir>0?-top.w:W,w:top.w};speed=W*(.45+Math.min(blocks.length,20)*.02)};spawn();
+  const col=i=>COLORS[i%COLORS.length];
+  function drop(){
+    if(over){return}$('towerMsg').innerHTML='';
+    const top=blocks[blocks.length-1],l=Math.max(cur.x,top.x),r=Math.min(cur.x+cur.w,top.x+top.w);
+    if(r-l<=4){falling.push({...cur,y:blocks.length,vy:0});over=true;oops();setTimeout(endT,700);return}
+    if(cur.x<l)falling.push({x:cur.x,w:l-cur.x,y:blocks.length,vy:0});
+    if(cur.x+cur.w>r)falling.push({x:r,w:cur.x+cur.w-r,y:blocks.length,vy:0});
+    const perfect=Math.abs(cur.x-top.x)<6;
+    blocks.push(perfect?{x:top.x,w:top.w}:{x:l,w:r-l});perfect?yay():beep(300+blocks.length*20,.08,'square',.08);
+    $('towerN').textContent=blocks.length-1;dir*=-1;spawn();
+  }
+  function endT(){const n=blocks.length-1;if(n>towerBest){towerBest=n;try{localStorage.setItem('kidtower',n)}catch(e){}}finish(n>=15?3:n>=7?2:1,`${n}층까지 쌓았어요!`,towerRun)}
+  cv.onpointerdown=e=>{e.preventDefault();drop()};
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    if(!over){cur.x+=dir*speed*dt;if(cur.x>W-cur.w*.2&&dir>0)dir=-1;if(cur.x<-cur.w*.8&&dir<0)dir=1}
+    const target=Math.max(0,(blocks.length+2)*bh-H*.6);cam+=(target-cam)*.1;
+    ctx.clearRect(0,0,W,H);
+    const y=i=>H-(i+1)*bh+cam;
+    blocks.forEach((b,i)=>{ctx.fillStyle=col(i);ctx.fillRect(b.x,y(i),b.w,bh-2);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(b.x,y(i),b.w,5)});
+    if(!over){ctx.fillStyle=col(blocks.length);ctx.fillRect(cur.x,y(blocks.length),cur.w,bh-2)}
+    falling.forEach(f=>{f.vy+=900*dt;f.dy=(f.dy||0)+f.vy*dt;ctx.fillStyle=col(f.y);ctx.globalAlpha=.8;ctx.fillRect(f.x,y(f.y)+f.dy,f.w,bh-2);ctx.globalAlpha=1});
+    falling=falling.filter(f=>f.dy<H);
+    raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+  stopFn=()=>{cancelAnimationFrame(raf);cv.onpointerdown=null};
+}
+
+// ================= 둘이서 대결
+INIT.duel=()=>{duelReset()};
+let dState='idle',dT=null,score=[0,0];
+function duelReset(){clearTimeout(dT);score=[0,0];dState='idle';paint('#333','#333','손가락을 대고 기다려요','손가락을 대고 기다려요');$('s1').textContent=0;$('s2').textContent=0;$('duelGo').textContent='시작'}
+function paint(c1,c2,t1,t2){$('p1').style.background=c1;$('p2').style.background=c2;$('m1').textContent=t1;$('m2').textContent=t2}
+function round(){dState='wait';paint('#d33','#d33','기다려...','기다려...');dT=setTimeout(()=>{dState='go';paint('#2bb35a','#2bb35a','지금 눌러!','지금 눌러!');beep(880,.15,'square',.12)},rnd(1500,4000))}
+$('duelGo').onclick=()=>{if(dState==='idle'||dState==='end'){if(dState==='end'){score=[0,0];$('s1').textContent=0;$('s2').textContent=0}$('duelGo').textContent='처음부터';round()}else duelReset()};
+function press(p){
+  if(dState==='wait'){clearTimeout(dT);const o=1-p;score[o]++;oops();dState='pause';
+    paint(p===0?'#555':'#2b6fd3',p===1?'#555':'#2b6fd3',p===0?'너무 빨랐어요! 반칙':'상대가 반칙! +1',p===1?'너무 빨랐어요! 반칙':'상대가 반칙! +1');after()}
+  else if(dState==='go'){score[p]++;dState='pause';yay();
+    paint(p===0?'#f0a500':'#555',p===1?'#f0a500':'#555',p===0?'이겼어요! +1':'아깝다!',p===1?'이겼어요! +1':'아깝다!');after()}
+  $('s1').textContent=score[0];$('s2').textContent=score[1];
+}
+function after(){
+  if(score[0]>=3||score[1]>=3){const w=score[0]>=3?0:1;dState='end';fanfare();
+    paint(w===0?'#f0a500':'#555',w===1?'#f0a500':'#555',w===0?'우승! 🏆':'다음엔 이길 거야!',w===1?'우승! 🏆':'다음엔 이길 거야!');$('duelGo').textContent='다시 하기';return}
+  dT=setTimeout(round,1400);
+}
+$('p1').addEventListener('pointerdown',e=>{e.preventDefault();press(0)});
+$('p2').addEventListener('pointerdown',e=>{e.preventDefault();press(1)});
+
+// ================= 룰렛
+let names=[];try{names=JSON.parse(localStorage.getItem('kidnames')||'[]')}catch(e){}
+const saveNames=()=>{try{localStorage.setItem('kidnames',JSON.stringify(names))}catch(e){}};
+let ang=0,spinning=false;
+INIT.spin=()=>{drawNames();drawWheel()};
+function drawNames(){$('names').innerHTML=names.map((n,i)=>`<span class="chip">${n.replace(/[<>&]/g,'')}<b data-x="${i}" role="button" aria-label="빼기">✕</b></span>`).join('')||'<span style="opacity:.6">아이들 이름을 넣어 주세요</span>';
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{names.splice(+b.dataset.x,1);saveNames();drawNames();drawWheel()})}
+$('nmAdd').onclick=()=>{const v=$('nm').value.trim();if(v&&names.length<10){names.push(v);saveNames();$('nm').value='';drawNames();drawWheel()}};
+$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('nmAdd').click()};
+function drawWheel(){
+  const cv=$('wheel'),d=Math.min(devicePixelRatio||1,2),S=cv.clientWidth;cv.width=S*d;cv.height=S*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
+  const r=S/2-6,n=Math.max(names.length,1);c.clearRect(0,0,S,S);
+  for(let i=0;i<n;i++){const a0=ang+i*2*Math.PI/n,a1=a0+2*Math.PI/n;c.beginPath();c.moveTo(S/2,S/2);c.arc(S/2,S/2,r,a0,a1);c.fillStyle=names.length?COLORS[i%COLORS.length]:'#ddd';c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
+    if(names[i]){c.save();c.translate(S/2,S/2);c.rotate(a0+Math.PI/n);c.fillStyle='#fff';c.font=`${Math.max(14,S/16)}px Jua`;c.textAlign='right';c.fillText(names[i],r-12,6);c.restore()}}
+  c.beginPath();c.arc(S/2,S/2,S*.08,0,7);c.fillStyle='#fff';c.fill();
+  c.beginPath();c.moveTo(S/2-14,4);c.lineTo(S/2+14,4);c.lineTo(S/2,32);c.fillStyle='#1f2a44';c.fill();
+}
+$('spinGo').onclick=()=>{
+  if(spinning||names.length<2){$('spinRes').textContent=names.length<2?'이름을 2개 이상 넣어 주세요':'';return}
+  spinning=true;$('spinRes').textContent='두구두구...';const total=Math.PI*2*rnd(5,8)+Math.random()*Math.PI*2,start=ang,t0=performance.now(),dur=3200;let lastTick=0;
+  const step=now=>{const k=Math.min((now-t0)/dur,1),e=1-Math.pow(1-k,3);ang=start+total*e;drawWheel();
+    const seg=Math.floor(ang/(2*Math.PI/names.length));if(seg!==lastTick){lastTick=seg;beep(900,.02,'square',.05)}
+    if(k<1)requestAnimationFrame(step);else{spinning=false;const n=names.length,a=((-Math.PI/2-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const i=Math.floor(a/(2*Math.PI/n));$('spinRes').textContent=`${names[i]} 차례!`;fanfare()}};
+  requestAnimationFrame(step);
+};
+$('order').onclick=()=>{if(names.length<2){$('spinRes').textContent='이름을 2개 이상 넣어 주세요';return}$('spinRes').textContent=shuffle(names.slice()).map((n,i)=>`${i+1}.${n}`).join('  ');yay()};
+window.addEventListener('resize',()=>{if($('spin').classList.contains('on'))drawWheel()});
+}
+</script>
+</body>
+</html>
