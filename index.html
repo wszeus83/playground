@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>주말 놀이터</title>
-<meta name="claude:search" content="6~9살 아이들이 폰 하나로 돌아가며 하는 미니 게임 모음입니다. 두더지 잡기, 같은 그림 찾기, 풍선 숫자 터뜨리기와 덧셈, 탑 쌓기, 둘이서 하는 반응 대결, 순서 정하기 룰렛, 마을 사람을 돕고 보물을 찾는 숲속 모험 롤플레잉이 들어 있고 별을 모읍니다. 밝은 하늘색과 노랑의 큼직한 버튼으로 된 어린이 게임 놀이터 화면입니다.">
+<meta name="claude:search" content="6~9살 아이들이 폰 하나로 돌아가며 하는 미니 게임 모음입니다. 두더지 잡기, 같은 그림 찾기, 풍선 숫자 터뜨리기와 덧셈, 탑 쌓기, 둘이서 하는 반응 대결, 순서 정하기 룰렛, 마을 사람을 돕고 보물을 찾는 숲속 모험 롤플레잉, 한글 낱말·영어 단어·시계 보기·가게 놀이 같은 공부 게임이 들어 있고 별을 모읍니다. 밝은 하늘색과 노랑의 큼직한 버튼으로 된 어린이 게임 놀이터 화면입니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{color-scheme:light;--sky:#5cc8ff;--sun:#ffd23f;--ink:#1f2a44;--pink:#ff6fa8;--grass:#4cc26a;--orange:#ff8a3d;--purple:#9a6bff;--paper:#fffaf0}
@@ -54,6 +54,11 @@ h1,h2{margin:0;font-weight:400}
     <button class="gm" style="background:var(--grass)" data-go="duel"><span class="ic">⚡</span>둘이서 대결<small>먼저 누르기</small></button>
     <button class="gm" style="background:#ff5e5e" data-go="spin"><span class="ic">🎡</span>순서 룰렛<small>누가 먼저?</small></button>
     <button class="gm" style="background:#2d8a4e;grid-column:1/-1;min-height:110px" data-go="rpg"><span class="ic">🗺️</span>숲속 모험<small>마을 사람을 돕고 보물을 찾아요</small></button>
+    <div style="grid-column:1/-1;font-size:22px;color:#fff;text-shadow:0 2px 0 #2a8fc4;margin:6px 0 -4px">📚 공부하며 놀기</div>
+    <button class="gm" style="background:#ff8a65" data-edu="hangul"><span class="ic">가</span>한글 낱말<small>그림 보고 글자</small></button>
+    <button class="gm" style="background:#42a5f5" data-edu="english"><span class="ic">ABC</span>영어 단어<small>듣고 골라요</small></button>
+    <button class="gm" style="background:#26a69a" data-edu="clock"><span class="ic">🕒</span>시계 보기<small>몇 시일까?</small></button>
+    <button class="gm" style="background:#ab47bc" data-edu="money"><span class="ic">🪙</span>가게 놀이<small>돈 계산</small></button>
   </div>
 </section>
 
@@ -153,6 +158,41 @@ h1,h2{margin:0;font-weight:400}
   <canvas id="wheel"></canvas>
   <div class="res" id="spinRes"></div>
   <div style="display:flex;gap:10px;justify-content:center"><button class="big" id="spinGo">돌려요!</button><button class="big" style="background:#fff;box-shadow:0 6px 0 #ccc" id="order">순서 정하기</button></div>
+</section>
+
+<!-- 공부 놀이 -->
+<style>
+.edu{background:linear-gradient(#fff3c4,#fffaf0)}
+.eq{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.eq .pic{font-size:clamp(90px,30vw,140px);line-height:1;animation:pop .3s}
+.eq .word{font-size:clamp(34px,11vw,52px);letter-spacing:4px}
+.eq .ask{font-size:22px;opacity:.85}
+.eq .say{background:#fff;border-radius:99px;padding:8px 16px;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.12);min-height:44px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
+.opts button{background:#fff;border-radius:20px;min-height:72px;font-size:clamp(22px,7vw,30px);box-shadow:0 5px 0 rgba(0,0,0,.15);padding:8px}
+.opts button.big{font-size:clamp(48px,15vw,64px)}
+.opts button.ok{background:#bff3c8;box-shadow:0 5px 0 #6cc07a}
+.opts button.no{background:#ffd6d6;animation:shake .3s}
+.prog{display:flex;gap:4px;justify-content:center}
+.prog i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.12)}
+.prog i.d{background:#ffc400}.prog i.x{background:#ffb3b3}
+.clock{width:min(62vw,240px);aspect-ratio:1}
+.shopItem{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:10px 18px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.shopItem .pic{font-size:70px;animation:none}
+.price{font-size:34px}
+.tray{min-height:76px;width:100%;max-width:440px;background:rgba(255,255,255,.7);border:3px dashed #e0b040;border-radius:20px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px}
+.coin{width:58px;height:58px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.2),inset 0 -4px 0 rgba(0,0,0,.12)}
+.coin.c10{background:#e8a56b}.coin.c50,.coin.c100,.coin.c500{background:#e4e7ec}.coin.c500{width:64px;height:64px}
+.bill{width:96px;height:52px;border-radius:8px;background:#b7e3b0;display:inline-flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.coins{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tray .coin,.tray .bill{transform:scale(.8);box-shadow:none;cursor:pointer}
+.sum{font-size:26px}
+</style>
+<section class="scr edu" id="edu">
+  <div class="bar"><button class="back" data-home>← 놀이터</button><span class="pill" id="eduTitle">공부 놀이</span></div>
+  <div class="center" id="eduStart"></div>
+  <div class="prog" id="eduProg" style="display:none"></div>
+  <div class="eq" id="eduQ" style="display:none"></div>
 </section>
 
 <!-- 숲속 모험 (롤플레잉) -->
@@ -437,6 +477,112 @@ $('spinGo').onclick=()=>{
 };
 $('order').onclick=()=>{if(names.length<2){$('spinRes').textContent='이름을 2개 이상 넣어 주세요';return}$('spinRes').textContent=shuffle(names.slice()).map((n,i)=>`${i+1}.${n}`).join('  ');yay()};
 window.addEventListener('resize',()=>{if($('spin').classList.contains('on'))drawWheel()});
+// ================= 공부 놀이 (한글 · 영어 · 시계 · 가게)
+{
+const $=id=>document.getElementById(id);
+function talk(t,lang){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang||'ko-KR';u.rate=lang==='en-US'?.85:.95;speechSynthesis.speak(u)}catch(e){}}
+const WORDS=[['🍎','사과','apple'],['🍌','바나나','banana'],['🍇','포도','grape'],['🍉','수박','watermelon'],['🍓','딸기','strawberry'],['🐱','고양이','cat'],['🐶','강아지','dog'],['🐰','토끼','rabbit'],['🦁','사자','lion'],['🦒','기린','giraffe'],['🐘','코끼리','elephant'],['🦋','나비','butterfly'],['🚗','자동차','car'],['✈️','비행기','airplane'],['🚂','기차','train'],['☂️','우산','umbrella'],['⏰','시계','clock'],['🧢','모자','cap'],['👟','신발','shoes'],['✏️','연필','pencil'],['📚','책','book'],['⚽','공','ball'],['🌸','꽃','flower'],['☀️','해','sun'],['🌙','달','moon'],['⭐','별','star'],['🐟','물고기','fish'],['🦆','오리','duck'],['🐢','거북이','turtle'],['🚢','배','ship'],['🐷','돼지','pig'],['🐻','곰','bear'],['🥛','우유','milk'],['🍞','빵','bread'],['🐝','꿀벌','bee'],['🌈','무지개','rainbow']];
+const pickN=(arr,n,not)=>shuffle(arr.filter(x=>!not||!not.includes(x))).slice(0,n);
+const MODES={
+  hangul:{t:'한글 낱말',lv:[['easy','그림 보고 낱말','6~7살'],['hard','빈 글자 채우기','8~9살']]},
+  english:{t:'영어 단어',lv:[['easy','그림 보고 단어','쉬움'],['hard','듣고 그림 고르기','어려움']]},
+  clock:{t:'시계 보기',lv:[['easy','몇 시 · 몇 시 반','7~8살'],['hard','5분 단위','9살']]},
+  money:{t:'가게 놀이',lv:[['easy','백 원짜리로 계산','7~8살'],['hard','동전 다 쓰기','9살']]}
+};
+let kind='hangul',level='easy',qi=0,right=0,firstTry=true,prog=[];
+INIT.edu=()=>{};
+document.querySelectorAll('[data-edu]').forEach(b=>b.onclick=()=>{beep(520);go('edu');openEdu(b.dataset.edu)});
+function openEdu(k){
+  kind=k;const M=MODES[k];$('eduTitle').textContent=M.t;$('eduQ').style.display='none';$('eduProg').style.display='none';
+  const S=$('eduStart');S.style.display='flex';
+  S.innerHTML=`<h2 style="font-size:34px">${M.t}</h2><p>${{hangul:'그림을 보고 알맞은 글자를 찾아요',english:'그림과 영어 단어를 짝지어요. 🔊를 누르면 읽어 줘요',clock:'시계를 보고 몇 시인지 맞혀요',money:'동전을 눌러서 물건값을 딱 맞게 내요'}[k]}</p><div class="lv">${M.lv.map(([v,n,s])=>`<button data-lv="${v}">${n}<small>${s}</small></button>`).join('')}</div>`;
+  S.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>start(b.dataset.lv));
+  stopFn=()=>{try{speechSynthesis.cancel()}catch(e){}};
+}
+function start(lv){level=lv;qi=0;right=0;prog=[];$('eduStart').style.display='none';$('eduProg').style.display='flex';$('eduQ').style.display='flex';next()}
+function drawProg(){$('eduProg').innerHTML=[...Array(10)].map((_,i)=>`<i class="${prog[i]===1?'d':prog[i]===0?'x':''}"></i>`).join('')}
+function next(){
+  drawProg();if(qi>=10){finish(right>=9?3:right>=6?2:1,`10문제 중 ${right}개를 한 번에 맞혔어요!`,()=>start(level));return}
+  firstTry=true;({hangul:qHangul,english:qEnglish,clock:qClock,money:qMoney})[kind]();
+}
+function answer(btn,ok,after){
+  if(ok){if(firstTry){right++;prog[qi]=1}else prog[qi]=0;btn.classList.add('ok');yay();qi++;$('eduQ').querySelectorAll('.opts button').forEach(b=>b.disabled=true);setTimeout(after||next,700)}
+  else{firstTry=false;btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');oops()}
+}
+function opts(list,isOk,cls){
+  return `<div class="opts">${list.map((o,i)=>`<button class="${cls||''}" data-i="${i}">${o}</button>`).join('')}</div>`;
+}
+function bind(list,isOk){$('eduQ').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>answer(b,isOk(list[+b.dataset.i])))}
+
+// ---- 한글
+function qHangul(){
+  const [w]=pickN(WORDS,1),Q=$('eduQ');
+  if(level==='easy'){
+    const ch=shuffle([w,...pickN(WORDS,3,[w])]).map(x=>x[1]);
+    Q.innerHTML=`<div class="pic">${w[0]}</div><div class="ask">이 그림은 무엇일까요?</div>${opts(ch)}<button class="say" id="sayQ">🔊 들어 보기</button>`;
+    bind(ch,x=>x===w[1]);$('sayQ').onclick=()=>talk(ch.join(', '));
+  }else{
+    const word=w[1].length>1?w:pickN(WORDS.filter(x=>x[1].length>1),1)[0];
+    const pos=Math.floor(Math.random()*word[1].length),ans=word[1][pos];
+    const pool=[...new Set(WORDS.flatMap(x=>[...x[1]]))].filter(c=>c!==ans);
+    const ch=shuffle([ans,...pickN(pool,3)]);
+    const shown=[...word[1]].map((c,i)=>i===pos?'<span style="color:#ff8a3d">□</span>':c).join('');
+    Q.innerHTML=`<div class="pic">${word[0]}</div><div class="word">${shown}</div><div class="ask">빈칸에 들어갈 글자는?</div>${opts(ch)}`;
+    bind(ch,x=>x===ans);
+  }
+}
+// ---- 영어
+function qEnglish(){
+  const [w]=pickN(WORDS,1),Q=$('eduQ');
+  if(level==='easy'){
+    const ch=shuffle([w,...pickN(WORDS,3,[w])]);
+    Q.innerHTML=`<div class="pic">${w[0]}</div><div class="ask">영어로 무엇일까요?</div>${opts(ch.map(x=>x[2]))}<div class="ask" style="font-size:16px">단어를 누르면 소리가 나요 · 맞으면 초록색!</div>`;
+    Q.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const x=ch[+b.dataset.i];talk(x[2],'en-US');answer(b,x===w,()=>{talk(w[1]+'는 영어로','ko-KR');setTimeout(next,300)})});
+  }else{
+    const ch=shuffle([w,...pickN(WORDS,3,[w])]);
+    Q.innerHTML=`<button class="say" id="sayQ" style="font-size:26px;padding:16px 26px">🔊 다시 듣기</button><div class="word" style="font-size:30px;opacity:.35">? ? ?</div><div class="ask">들리는 단어의 그림을 골라요</div>${opts(ch.map(x=>x[0]),null,'big')}`;
+    const say=()=>talk(w[2],'en-US');$('sayQ').onclick=say;setTimeout(say,300);
+    Q.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const x=ch[+b.dataset.i];answer(b,x===w,()=>{Q.querySelector('.word').textContent=w[2];Q.querySelector('.word').style.opacity=1;setTimeout(next,700)})});
+  }
+}
+// ---- 시계
+function clockSVG(h,m){
+  const ha=((h%12)+m/60)*30,ma=m*6;
+  const nums=[...Array(12)].map((_,i)=>{const a=(i+1)*30*Math.PI/180;return `<text x="${50+38*Math.sin(a)}" y="${53.5+38*-Math.cos(a)}" text-anchor="middle" font-size="10" font-family="Jua" fill="#1f2a44">${i+1}</text>`}).join('');
+  const ticks=[...Array(60)].map((_,i)=>{const a=i*6*Math.PI/180,r1=i%5?45:43;return `<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+47*Math.sin(a)}" y2="${50-47*Math.cos(a)}" stroke="#1f2a44" stroke-width="${i%5?.6:1.4}"/>`}).join('');
+  return `<svg class="clock" viewBox="0 0 100 100" role="img" aria-label="시계"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#ff8a3d" stroke-width="3"/>${ticks}${nums}
+  <line x1="50" y1="50" x2="${50+22*Math.sin(ha*Math.PI/180)}" y2="${50-22*Math.cos(ha*Math.PI/180)}" stroke="#1f2a44" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="50" y1="50" x2="${50+34*Math.sin(ma*Math.PI/180)}" y2="${50-34*Math.cos(ma*Math.PI/180)}" stroke="#ff5e5e" stroke-width="2.8" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#1f2a44"/></svg>`;
+}
+const tname=(h,m)=>m===0?`${h}시`:m===30&&level==='easy'?`${h}시 반`:`${h}시 ${m}분`;
+function qClock(){
+  const h=rnd(1,12),m=level==='easy'?(Math.random()<.5?0:30):rnd(0,11)*5;
+  const set=new Set([tname(h,m)]);
+  while(set.size<4){const hh=Math.random()<.5?h:rnd(1,12),mm=level==='easy'?(Math.random()<.5?0:30):Math.random()<.4?(60-m)%60:rnd(0,11)*5;set.add(tname(hh,mm))}
+  const ch=shuffle([...set]);
+  $('eduQ').innerHTML=`${clockSVG(h,m)}<div class="ask">짧은 바늘은 '시', 긴 빨간 바늘은 '분'이에요</div>${opts(ch)}`;
+  bind(ch,x=>x===tname(h,m));
+}
+// ---- 가게 놀이
+const GOODS=[['🍦','아이스크림'],['🍭','막대사탕'],['🍪','쿠키'],['🧃','주스'],['🍩','도넛'],['🥨','과자'],['🎈','풍선'],['✏️','연필'],['🧸','곰 인형'],['🍙','삼각김밥']];
+function qMoney(){
+  const [g]=pickN(GOODS,1);const price=level==='easy'?rnd(2,10)*100:rnd(3,150)*10;
+  const kinds=level==='easy'?[100,500]:[10,50,100,500,1000];let paid=[];
+  const Q=$('eduQ');
+  const cHTML=v=>v>=1000?`<span class="bill">${v.toLocaleString()}원</span>`:`<span class="coin c${v}">${v}</span>`;
+  Q.innerHTML=`<div class="shopItem"><span class="pic">${g[0]}</span><div style="text-align:left"><div>${g[1]}</div><div class="price">${price.toLocaleString()}원</div></div></div>
+   <div class="ask">동전을 눌러서 딱 ${price.toLocaleString()}원을 내요</div>
+   <div class="tray" id="tray"><span style="opacity:.5">여기에 돈이 모여요 (누르면 빼요)</span></div><div class="sum" id="sum">낸 돈: 0원</div>
+   <div class="coins">${kinds.map(v=>`<button class="coin-b" data-v="${v}" style="background:none;padding:0">${cHTML(v)}</button>`).join('')}</div>
+   <div style="display:flex;gap:10px"><button class="big" id="payGo">계산하기</button></div>`;
+  const draw=()=>{const s=paid.reduce((a,b)=>a+b,0);$('tray').innerHTML=paid.length?paid.map((v,i)=>`<span data-r="${i}">${cHTML(v)}</span>`).join(''):'<span style="opacity:.5">여기에 돈이 모여요 (누르면 빼요)</span>';$('sum').innerHTML=`낸 돈: <b style="color:${s===price?'#2bb35a':s>price?'#ff5e5e':'inherit'}">${s.toLocaleString()}원</b>`;$('tray').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{paid.splice(+x.dataset.r,1);beep(300,.05);draw()})};
+  Q.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(paid.length>=20)return;paid.push(+b.dataset.v);paid.sort((a,b)=>b-a);beep(900,.04,'square',.06);draw()});
+  $('payGo').onclick=()=>{const s=paid.reduce((a,b)=>a+b,0);
+    if(s===price){if(firstTry){right++;prog[qi]=1}else prog[qi]=0;qi++;yay();$('sum').innerHTML='딱 맞아요! 감사합니다 😊';setTimeout(next,900)}
+    else{firstTry=false;oops();$('sum').innerHTML=s<price?`${(price-s).toLocaleString()}원이 모자라요!`:`${(s-price).toLocaleString()}원을 더 냈어요! 빼 볼까요?`}};
+}
+}
+
 // ================= 숲속 모험 (롤플레잉)
 {
 const $=id=>document.getElementById(id);
